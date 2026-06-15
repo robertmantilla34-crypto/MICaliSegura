@@ -1,0 +1,114 @@
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+var map = L.map('map').setView([3.4516,-76.5320],11);
+
+L.tileLayer(
+'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19
+}
+).addTo(map);
+
+if(navigator.geolocation){
+
+navigator.geolocation.watchPosition(
+
+function(pos){
+
+let lat = pos.coords.latitude;
+let lng = pos.coords.longitude;
+
+document.getElementById("estado").innerHTML =
+"📍 Tu ubicación actual<br>Lat: " +
+lat.toFixed(5) +
+"<br>Lng: " +
+lng.toFixed(5);
+
+if(window.userMarker){
+
+window.userMarker.setLatLng([lat,lng]);
+
+}else{
+
+window.userMarker = L.marker([lat,lng])
+.addTo(map)
+.bindPopup("Tu ubicación");
+
+}
+
+},
+
+function(){
+
+document.getElementById("estado").innerHTML =
+"❌ No fue posible obtener tu ubicación";
+
+}
+
+);
+
+}
+
+function admin(){
+
+let clave = prompt("Ingrese contraseña");
+
+if(clave === "cali2026"){
+alert("Bienvenido Administrador");
+}else{
+alert("Contraseña incorrecta");
+}
+
+}
+
+async function buscarBarrio(){
+
+let nombre = document
+.getElementById("buscarBarrio")
+.value
+.toLowerCase();
+
+try{
+
+const respuesta =
+await fetch("datos/barrios.json");
+
+const barrios =
+await respuesta.json();
+
+const encontrado =
+barrios.find(
+b => b.nombre.toLowerCase().includes(nombre)
+);
+
+if(encontrado){
+
+document.getElementById("resultadoBarrio").innerHTML =
+"📍 " + encontrado.nombre +
+"<br>Riesgo: " + encontrado.riesgo;
+
+}else{
+
+alert("Barrio no encontrado");
+
+}
+
+}catch(error){
+
+alert("Error cargando barrios");
+
+}
+
+}
+
+function emergencia(){
+
+alert(
+"Policía: 123\nBomberos: 119"
+);
+
+}
+
+</script>
